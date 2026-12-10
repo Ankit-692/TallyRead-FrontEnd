@@ -1,19 +1,28 @@
+@use './app/core/features/auth/styles/auth-shared';
+@use './app/core/features/books/styles/home-theme';
+@use './app/core/features/books/styles/user-list-theme';
+@use './app/core/shared/styles/loader';
+
 * {
   margin: 0;
 }
 
 body {
-  background-color: #dad6ea;
+  background-color: #f3ede2;
+  background-image: radial-gradient(circle at 18% 12%, rgba(255, 251, 242, 0.85) 0%, transparent 55%),
+    radial-gradient(circle at 85% 88%, rgba(226, 214, 194, 0.55) 0%, transparent 50%);
+  color: #2c2638;
   overflow-x: clip;
 }
 
-// Background images - FIXED
+// Background images - soft warm watermark
 .bg-img-1, .bg-img-2 {
-  position: fixed;  // Changed from absolute to fixed
+  position: fixed;
   z-index: -200;
-  opacity: 0.5;
+  opacity: 0.14;
+  filter: sepia(0.28) saturate(0.75);
   pointer-events: none;
-  height: auto;  // Prevent size jumps
+  height: auto;
   max-width: 100vw;
 }
 
@@ -41,13 +50,6 @@ body {
 .loader-overlay ~ .bg-img-1,  // HIDE during LOADING too!
 .loader-overlay ~ .bg-img-2 {
   display: none !important;
-}
-
-// Ensure loader stays on top of everything
-.loader-overlay {
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 9999 !important;
 }
 
 @media (max-width: 768px) {

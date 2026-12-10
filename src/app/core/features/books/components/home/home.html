@@ -1,84 +1,392 @@
-<div class="search-section">
-  <form (ngSubmit)="searchBook(userInput.value)">
-    <input #userInput type="text" placeholder="Search any book" class="book-search" />
-    <button type="submit" class="search-button">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="18"
-        height="18"
-        fill="white"
-        class="bi bi-search"
-        viewBox="-1 -1 18 18"
-      >
-        <path
-          stroke="white"
-          stroke-width="1.2"
-          d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"
+<main class="home-sanctuary">
+  <!-- Soft Sunlit Personal Header -->
+  <section class="sanctuary-header">
+    <div class="header-copy">
+      <p class="greeting-line">
+        <span class="greeting-dot" aria-hidden="true"></span>
+        <span>{{ greeting }}@if (username) {, {{ username }}}</span>
+      </p>
+
+      <h1 class="sanctuary-title">What story are we stepping into today?</h1>
+
+      <form class="search-pill-form" (ngSubmit)="searchBook(searchQuery)" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="text"
+          name="searchQuery"
+          [(ngModel)]="searchQuery"
+          placeholder="Search a book title, author, or mood..."
+          aria-label="Search books"
+          class="book-search"
         />
-      </svg>
-    </button>
-  </form>
-  <div class="home" *ngIf="books.length === 0">
-    <div class="center-home">
-      <p>Ready to Start Your<br/>next Chapter?</p>
-      <img class="home-stack" src="assets/home-stack.png"/>
-    </div>
-    <div class="bottom-home">
-      <p><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6559bb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-  <circle cx="11" cy="11" r="8"></circle>
-  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-</svg>Search</p>
-      <p><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6559bb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-</svg>Track</p>
-      <p><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6559bb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-  <polyline points="20 6 9 17 4 12"></polyline>
-</svg>Finish</p>
-    </div>
-  </div>
-  <div class="book-grid">
-    <div class="book-card" *ngFor="let b of books" (click)="openModal(b)">
-      <div class="card-image">
-        <img [src]="b.image" [alt]="b.title" />
-      </div>
-      <div class="card-content">
-        <h3 class="title">{{ b.title }}</h3>
-        <p class="author">By: {{ b.authors }}</p>
-        <p class="description truncate-multiline">{{ b.description }}</p>
+        @if (searchQuery) {
+          <button
+            type="button"
+            class="clear-input-btn"
+            (click)="searchQuery = ''"
+            aria-label="Clear search query"
+          >
+            &times;
+          </button>
+        }
+        <button type="submit" class="search-button" [disabled]="!searchQuery.trim() || isSearching">
+          @if (isSearching) {
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span>Finding...</span>
+          } @else {
+            <span>Search</span>
+          }
+        </button>
+      </form>
 
-        <div class="card-footer">
-          <span>Pages: {{ b.totalPage }}</span>
-          <span>Rating: ⭐ {{ b.ratings }}</span>
+      <div class="header-bottom-row">
+        <div class="topic-bar">
+          @for (topic of quickTopics; track topic) {
+            <button
+              type="button"
+              class="topic-pill"
+              [class.active]="lastQuery === topic"
+              (click)="quickSearch(topic)"
+            >
+              {{ topic }}
+            </button>
+          }
         </div>
-        <p class="date">Published: {{ b.publishedDate }}</p>
+
+        @if (userBooks.length > 0) {
+          <p class="quiet-tally">
+            <span><strong>{{ readingBooks.length }}</strong> reading</span>
+            <span class="sep">&middot;</span>
+            <span><strong>{{ planningBooks.length }}</strong> queued</span>
+            <span class="sep">&middot;</span>
+            <span><strong>{{ completedCount }}</strong> finished</span>
+            <span class="sep">&middot;</span>
+            <span><strong>{{ totalPagesRead | number }}</strong> pages read</span>
+          </p>
+        }
+      </div>
+    </div>
+
+    <div class="header-keepsake">
+      @if (spotlightBook; as sb) {
+        <div class="nightstand-card" (click)="openProgressModal(sb)">
+          <div class="keepsake-ribbon" aria-hidden="true"></div>
+          <img
+            class="keepsake-cover"
+            [src]="sb.image || 'assets/noCover.png'"
+            [alt]="sb.title"
+            (error)="onImgError($event)"
+          />
+          <div class="keepsake-info">
+            <span class="keepsake-label">
+              {{ sb.state === 'reading' ? 'Reading now' : 'Up next on your shelf' }}
+            </span>
+            <h2 class="keepsake-title">{{ sb.title }}</h2>
+            <p class="keepsake-author">{{ sb.authors || 'Unknown author' }}</p>
+
+            @if (sb.state === 'reading') {
+              <div class="keepsake-progress">
+                <div class="progress-track">
+                  <div class="progress-fill" [style.width.%]="progressPercent(sb)"></div>
+                </div>
+                <div class="progress-row">
+                  <span>{{ sb.pageRead || 0 }} / {{ sb.totalPage || '?' }} p ({{ progressPercent(sb) }}%)</span>
+                  <button
+                    type="button"
+                    class="bump-btn"
+                    (click)="openProgressModal(sb, $event)"
+                  >
+                    Update
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <span class="keepsake-cta">Update bookmark &rarr;</span>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="floating-illustration" aria-hidden="true">
+          <img src="assets/home-stack.png" alt="Stack of colorful books" />
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Flowing Full-Width Body -->
+  <section class="sanctuary-body">
+    @if (!hasSearched && books.length === 0) {
+      @if (userBooks.length > 0) {
+        <div class="shelf-band">
+          <div class="band-head">
+            <div>
+              <h2>On Your Nightstand</h2>
+              <p>Books you're keeping close right now.</p>
+            </div>
+            <a class="soft-link" routerLink="/myList">View full shelf &rarr;</a>
+          </div>
+
+          <div class="nightstand-grid">
+            @for (ub of userBooks.slice(0, 6); track ub.id) {
+              <article class="nightstand-tile" (click)="openProgressModal(ub)" tabindex="0" (keydown.enter)="openProgressModal(ub)">
+                <div class="tile-cover-stage">
+                  <img
+                    [src]="ub.image || 'assets/noCover.png'"
+                    [alt]="ub.title"
+                    (error)="onImgError($event)"
+                  />
+                  <span class="state-pill" [attr.data-state]="ub.state">{{ ub.state }}</span>
+                </div>
+                <div class="tile-body">
+                  <h3>{{ ub.title }}</h3>
+                  <p class="tile-author">{{ ub.authors || 'Unknown author' }}</p>
+                  @if (ub.state === 'reading') {
+                    <div class="tile-progress-stack">
+                      <div class="progress-track">
+                        <div class="progress-fill" [style.width.%]="progressPercent(ub)"></div>
+                      </div>
+                      <div class="tile-progress-meta">
+                        <span>{{ ub.pageRead || 0 }} / {{ ub.totalPage || '?' }} p</span>
+                        <span>{{ progressPercent(ub) }}%</span>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="shelf-band">
+        <div class="band-head">
+          <div>
+            <h2>Browse by Mood &amp; Shelf</h2>
+            <p>Pick a corner of the library to wander through.</p>
+          </div>
+        </div>
+
+        <div class="mood-grid">
+          @for (shelf of curatedShelves; track shelf.title) {
+            <button
+              type="button"
+              class="mood-card"
+              [style.--card-tint]="shelf.tint"
+              [style.--card-accent]="shelf.accent"
+              (click)="quickSearch(shelf.query, shelf.title)"
+            >
+              <span class="mood-bookmark" aria-hidden="true"></span>
+              <div class="mood-copy">
+                <h3>{{ shelf.title }}</h3>
+                <p>{{ shelf.subtitle }}</p>
+              </div>
+              <span class="mood-arrow" aria-hidden="true">&rarr;</span>
+            </button>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="results-toolbar">
+        <p class="results-count">
+          @if (books.length > 0) {
+            Found <strong>{{ books.length }}</strong> editions for “{{ lastQuery }}”
+          } @else {
+            No editions matched “{{ lastQuery }}”
+          }
+        </p>
+        <button type="button" class="back-btn" (click)="clearSearch()">&larr; Back to my shelves</button>
+      </div>
+
+      @if (books.length === 0) {
+        <div class="empty-results-card">
+          <h2>Nothing on that shelf just yet</h2>
+          <p>Try a shorter title, an author's last name, or pick one of the mood shelves.</p>
+          <button type="button" class="back-btn" (click)="clearSearch()">Return to shelves</button>
+        </div>
+      } @else {
+        <div class="book-grid" aria-label="Search results">
+          @for (b of books; track b.title + b.authors + b.publishedDate) {
+            <article class="book-card" (click)="openModal(b)" tabindex="0" (keydown.enter)="openModal(b)">
+              <div class="card-image">
+                <img [src]="b.image || 'assets/noCover.png'" [alt]="b.title" (error)="onImgError($event)" />
+                @if (isInShelf(b)) {
+                  <span class="on-shelf-badge">On shelf</span>
+                }
+              </div>
+
+              <div class="card-content">
+                <h3 class="title">{{ b.title }}</h3>
+                <p class="author">{{ b.authors || 'Unknown author' }}</p>
+                <p class="description truncate-multiline">
+                  {{ b.description || 'Open this edition to inspect details and add it to your reading list.' }}
+                </p>
+
+                <div class="card-footer">
+                  <span>{{ b.totalPage ? b.totalPage + ' pages' : 'Pages N/A' }}</span>
+                  @if (formatRating(b.ratings); as rating) {
+                    <span class="footer-rating">★ {{ rating }}</span>
+                  }
+                  <span>{{ formatYear(b.publishedDate) }}</span>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    }
+  </section>
+</main>
+
+@if (selectedBook) {
+  <div class="modal-overlay home-modal-overlay" (click)="closeModal()" role="dialog" aria-modal="true" [attr.aria-label]="selectedBook.title">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-ribbon" aria-hidden="true"></div>
+      <button type="button" class="close-icon" (click)="closeModal()" aria-label="Close book details">&times;</button>
+
+      <div class="modal-header">
+        <img
+          [src]="selectedBook.image || 'assets/noCover.png'"
+          [alt]="selectedBook.title"
+          (error)="onImgError($event)"
+        />
+        <div class="header-text">
+          <p class="modal-kicker">Edition Details</p>
+          <h2>{{ selectedBook.title }}</h2>
+          <p class="modal-author">By {{ selectedBook.authors || 'Unknown author' }}</p>
+
+          <div class="stats">
+            <span class="stat-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+              {{ selectedBook.totalPage ? selectedBook.totalPage + ' pages' : 'Pages N/A' }}
+            </span>
+            <span class="stat-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              {{ selectedBook.ratings || 'Unrated' }}
+            </span>
+            <span class="stat-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              {{ selectedBook.publishedDate || 'Date N/A' }}
+            </span>
+          </div>
+
+          @if (isInShelf(selectedBook)) {
+            <a class="add-lib-btn already-saved" routerLink="/myList" (click)="closeModal()">
+              ✓ Already on your shelf — View in My List
+            </a>
+          } @else {
+            <button type="button" class="add-lib-btn" [disabled]="isAdding" (click)="addToLibrary(selectedBook)">
+              @if (isAdding) {
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <span>Adding to shelf...</span>
+              } @else {
+                <span>+ Add to My List</span>
+              }
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <h3>Synopsis</h3>
+        <p class="full-description">
+          {{ selectedBook.description || 'No description is available for this edition.' }}
+        </p>
       </div>
     </div>
   </div>
-</div>
+}
 
-<div class="modal-overlay" *ngIf="selectedBook" (click)="closeModal()">
-  <div class="modal-card" (click)="$event.stopPropagation()">
-    <button class="close-icon" (click)="closeModal()">&times;</button>
+@if (editingBook; as eb) {
+  <div class="modal-overlay home-modal-overlay" (click)="closeProgressModal()" role="dialog" aria-modal="true" [attr.aria-label]="'Update ' + eb.title">
+    <div class="modal-card bookmark-modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-ribbon" aria-hidden="true"></div>
+      <button type="button" class="close-icon" (click)="closeProgressModal()" aria-label="Close bookmark editor">&times;</button>
 
-    <div class="modal-header">
-      <img [src]="selectedBook.image" [alt]="selectedBook.title" />
-      <div class="header-text">
-        <h2>{{ selectedBook.title }}</h2>
-        <p class="modal-author"><strong>Author:</strong> {{ selectedBook.authors }}</p>
-        <div class="stats">
-          <span>📄 <strong>Pages:</strong> {{ selectedBook.totalPage }}</span>
-          <span>⭐ <strong>Rating:</strong> {{ selectedBook.ratings }}</span>
-          <span>📅 <strong>Published:</strong> {{ selectedBook.publishedDate }}</span>
-          <br/>
-          <button class="add-lib-btn" (click)="addToLibrary(selectedBook)">+ Add to Library</button>
+      <div class="bookmark-modal-top">
+        <img [src]="eb.image || 'assets/noCover.png'" [alt]="eb.title" (error)="onImgError($event)" />
+        <div>
+          <p class="modal-kicker">Update Bookmark</p>
+          <h2>{{ eb.title }}</h2>
+          <p class="modal-author">{{ eb.authors || 'Unknown author' }}</p>
+        </div>
+      </div>
+
+      <div class="bookmark-form">
+        <div class="bookmark-field">
+          <label>Shelf status</label>
+          <div class="status-choice-row">
+            @for (st of bookStates; track st) {
+              <button
+                type="button"
+                class="status-choice-pill"
+                [class.selected]="editState === st"
+                (click)="editState = st"
+              >
+                {{ st }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="bookmark-field">
+          <div class="bookmark-label-row">
+            <label for="homePageRead">Current page</label>
+            @if (eb.totalPage > 0 && editPageRead < eb.totalPage) {
+              <button type="button" class="finish-shortcut" (click)="markEditCompleted()">
+                Mark finished ({{ eb.totalPage }}p)
+              </button>
+            }
+          </div>
+          <div class="bookmark-page-input">
+            <input
+              id="homePageRead"
+              type="number"
+              min="0"
+              [max]="eb.totalPage || 99999"
+              [(ngModel)]="editPageRead"
+              [class.error]="editProgressInvalid"
+            />
+            <span>/ {{ eb.totalPage || '?' }} pages</span>
+          </div>
+          @if (editProgressInvalid) {
+            <p class="bookmark-error">
+              Pages read must be between 0 and {{ eb.totalPage }}.
+            </p>
+          }
+        </div>
+
+        <div class="bookmark-actions">
+          <button
+            type="button"
+            class="add-lib-btn save-bookmark-btn"
+            [disabled]="editProgressInvalid || isSavingProgress"
+            (click)="saveProgress()"
+          >
+            @if (isSavingProgress) {
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span>Saving...</span>
+            } @else {
+              <span>Save Bookmark</span>
+            }
+          </button>
+          <a class="manage-shelf-link" routerLink="/myList" (click)="closeProgressModal()">
+            Open full library &rarr;
+          </a>
         </div>
       </div>
     </div>
-
-    <div class="modal-body">
-      <h3>Description</h3>
-      <p class="full-description">{{ selectedBook.description }}</p>
-    </div>
   </div>
-</div>
+}

@@ -1,38 +1,138 @@
-<div class="login-container">
-  <div class="login-card">
-    <img class="login-logo" src="assets/book-stack.png" />
-    <span class="card-header">
-      <h2>TallyRead</h2>
-    </span>
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-      <div class="form-group">
-        <label for="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          formControlName="email"
-          placeholder="Enter your email"
-          [class.error]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
-        />
-      </div>
+<div class="auth-page login-container">
+  <div class="auth-backdrop" aria-hidden="true"></div>
 
-      <div class="form-group">
-        <label for="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          formControlName="password"
-          placeholder="••••••••"
-          [class.error]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
-        />
-      </div>
-      <p *ngIf="loginError" class="loginError">username or password is wrong</p>
-      <button type="submit" [disabled]="loginForm.invalid">Sign In</button>
+  <div class="book-binding">
+    <div class="page-ribbon" aria-hidden="true"></div>
 
-      <div class="footer-links">
-        <a href="/forgetPassword">Forgot password?</a>
-        <span>Don't have an account? <a href="/signup">Sign up</a></span>
-      </div>
-    </form>
+    <div class="auth-spread">
+      <aside class="book-page-left" aria-hidden="true">
+        <span class="ex-libris-tag">Ex Libris</span>
+
+        <div>
+          <div class="window-showcase">
+            <div class="arch-window">
+              <img src="assets/bg.png" alt="" />
+            </div>
+            <img class="bookplate-seal" src="assets/book-stack.png" alt="TallyRead stack of books" />
+          </div>
+
+          <div class="left-page-copy">
+            <h1 class="brand-title">TallyRead</h1>
+            <h2 class="chapter-heading">Welcome back to your shelf</h2>
+            <p class="chapter-note">
+              Pick up your bookmark right where you paused—every page and chapter waiting cleanly.
+            </p>
+          </div>
+        </div>
+
+        <div class="page-folio">
+          <span>TallyRead</span>
+          <span>p. 01</span>
+        </div>
+      </aside>
+
+      <section class="book-page-right">
+        <div>
+          <div class="mobile-bookplate">
+            <img class="mobile-seal" src="assets/book-stack.png" alt="TallyRead logo" />
+            <div>
+              <span class="brand-title">TallyRead</span>
+              <p class="mobile-sub">Welcome back to your shelf</p>
+            </div>
+          </div>
+
+          <header class="form-header">
+            <p class="form-kicker">Chapter One</p>
+            <h2 class="form-title">Sign in</h2>
+            <p class="form-subtitle">Open your personal library with your email and password.</p>
+          </header>
+
+          <form class="auth-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+            @if (loginError) {
+            <div class="alert-banner" role="alert">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>Incorrect email or password. Please try again.</span>
+            </div>
+            }
+
+            <div class="form-group">
+              <label for="email">Email address</label>
+              <div class="input-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+                <input id="email" type="email" formControlName="email" autocomplete="email"
+                  placeholder="you@example.com"
+                  [class.error]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched" />
+              </div>
+              @if (loginForm.get('email')?.touched && loginForm.get('email')?.errors?.['required']) {
+              <p class="field-error">Email address is required.</p>
+              } @else if (loginForm.get('email')?.touched && loginForm.get('email')?.errors?.['email']) {
+              <p class="field-error">Please enter a valid email address.</p>
+              }
+            </div>
+
+            <div class="form-group">
+              <div class="label-row">
+                <label for="password">Password</label>
+                <a class="inline-link" routerLink="/forgetPassword">Forgot password?</a>
+              </div>
+              <div class="input-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <input id="password" class="has-toggle" [type]="showPassword ? 'text' : 'password'"
+                  formControlName="password" autocomplete="current-password" placeholder="Enter your password"
+                  [class.error]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" />
+                <button type="button" class="toggle-visibility-btn" (click)="togglePasswordVisibility()"
+                  [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+                  [attr.aria-pressed]="showPassword">
+                  @if (showPassword) {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                  } @else {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  }
+                </button>
+              </div>
+              @if (loginForm.get('password')?.touched && loginForm.get('password')?.errors?.['required']) {
+              <p class="field-error">Password is required.</p>
+              } @else if (loginForm.get('password')?.touched && loginForm.get('password')?.errors?.['minlength']) {
+              <p class="field-error">Password must be at least 6 characters.</p>
+              }
+            </div>
+
+            <button class="submit-btn" type="submit" [disabled]="loginForm.invalid || isSubmitting">
+              @if (isSubmitting) {
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span>Opening your shelf...</span>
+              } @else {
+              <span>Sign In</span>
+              }
+            </button>
+          </form>
+        </div>
+
+        <footer class="auth-footer-bar">
+          <div>
+            <span>New to TallyRead?</span>
+            <a routerLink="/signup">Start your shelf</a>
+          </div>
+          <span class="folio-num">p. 02</span>
+        </footer>
+      </section>
+    </div>
   </div>
 </div>

@@ -1,13 +1,54 @@
-<div *ngIf="loadingService.isLoading$ | async" class="loader-overlay">
-  <div class="loader-content">
-    <div class="book-loader">
-      <div class="page"></div>
-      <div class="page"></div>
-      <div class="page"></div>
+@if (loadingService.isLoading$ | async) {
+  <div class="loader-overlay" role="status" aria-live="polite" aria-label="Loading content">
+    <div class="loader-content">
+      <div class="book-stage" aria-hidden="true">
+        <span class="sparkle sparkle-1">✦</span>
+        <span class="sparkle sparkle-2">✦</span>
+        <span class="sparkle sparkle-3">•</span>
+
+        <div class="book">
+          <div class="book-cover">
+            <div class="book-spine"></div>
+            <div class="book-ribbon"></div>
+          </div>
+
+          <div class="book-pages-base">
+            <div class="page-block page-block-left">
+              <div class="page-lines"></div>
+            </div>
+            <div class="page-block page-block-right">
+              <div class="page-lines"></div>
+            </div>
+            <div class="gutter-shadow"></div>
+          </div>
+
+          <div class="flip-pages">
+            <div class="flip-page flip-page-1">
+              <div class="page-face page-front"><div class="page-lines"></div></div>
+              <div class="page-face page-back"><div class="page-lines"></div></div>
+            </div>
+            <div class="flip-page flip-page-2">
+              <div class="page-face page-front"><div class="page-lines"></div></div>
+              <div class="page-face page-back"><div class="page-lines"></div></div>
+            </div>
+            <div class="flip-page flip-page-3">
+              <div class="page-face page-front"><div class="page-lines"></div></div>
+              <div class="page-face page-back"><div class="page-lines"></div></div>
+            </div>
+            <div class="flip-page flip-page-4">
+              <div class="page-face page-front"><div class="page-lines"></div></div>
+              <div class="page-face page-back"><div class="page-lines"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="loading-text">
+        Loading your shelf<span class="loading-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>
+      </p>
     </div>
-    <p class="loading-text">Loading....</p>
   </div>
-</div>
+}
 <app-notification />
 <app-navbar />
 <router-outlet />

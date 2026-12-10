@@ -1,123 +1,140 @@
-@import url('https://fonts.googleapis.com/css2?family=Jersey+10&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
-
-.nav-bar{
-    padding: 20px;
-    margin: 0;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
+.nav-shell {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 252, 245, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(205, 192, 170, 0.55);
 }
 
-.left{
-  display: flex;
-  flex-direction: row;
-  align-items:center;
-}
-
-.right{
+.nav-bar {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.8rem 3.25rem;
   display: flex;
   flex-direction: row;
   align-items: center;
-}
-
-h2{
-  margin-left: 10px;
-  font-size: 2.7rem;
-  color: #453d83;
-  font-family: "Jersey 10", sans-serif;
-}
-
-.site-icon{
-    width: 40px;
-    height: 40px;
-}
-
-button{
-  color: white;
+  justify-content: space-between;
   font-family: 'Montserrat', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  font-size: 1rem;
-  border-style: none;
-  padding: 10px;
-  border-radius: 5px;
-  font-weight: bold;
-  background: linear-gradient(135deg, #7e72db 0%, #453d83 100%);
-  transition: transform 0.09s ease-in;
 }
 
-button:hover,
- .right a:hover{
-  outline: none;
-  box-shadow: 0 0 3px rgba($color: #000000, $alpha: 0.1);
-  cursor: pointer;
-  transform: translateY(-3px);
-  box-shadow: 0 4px 12px rgba($color: #7e72db, $alpha: 0.5);
-}
-
-.hide{
-  display: none;
-}
-
-.right a{
-  font-size: 1rem;
-  color: white;
-  font-family: 'Montserrat','Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+.left {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
   text-decoration: none;
-  font-weight: bold;
-  padding: 10px;
-  border-radius: 5px;
-  margin-right: 2rem;
-  background-color: white;
-  background: linear-gradient(135deg, #7e72db 0%, #453d83 100%);
-  transition: transform 0.09s ease-in;
+}
+
+.site-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid #fffdf7;
+  box-shadow: 0 3px 10px rgba(60, 48, 36, 0.14);
+  object-fit: cover;
+}
+
+.brand-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-name {
+  font-family: 'Jersey 10', sans-serif;
+  font-size: 2.1rem;
+  line-height: 0.9;
+  color: #453d83;
+  letter-spacing: 0.02em;
+}
+
+.brand-sub {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #847868;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.56rem 1rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: #fffdf8;
+  background: linear-gradient(135deg, #574e98 0%, #453d83 100%);
+  box-shadow: 0 4px 12px -4px rgba(69, 61, 131, 0.45);
+  transition: transform 0.16s ease, box-shadow 0.2s ease;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 16px -4px rgba(69, 61, 131, 0.52);
+  }
+}
+
+.logout-btn {
+  padding: 0.54rem 0.95rem;
+  border-radius: 10px;
+  border: 1.5px solid #dcd2c0;
+  background: #f8f4eb;
+  color: #4c435c;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+
+  &:hover {
+    background: #f1e9da;
+    border-color: #c8bba4;
+    color: #2c2638;
+  }
+}
+
+.hide {
+  display: none;
 }
 
 @media (max-width: 768px) {
   .nav-bar {
-    padding: 12px 15px; /* Slightly tighter padding */
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  /* Keep the logo and text visible but smaller */
-  h2 {
-    font-size: 1.6rem; /* Scaled down from 2.7rem */
-    margin-left: 8px;
-    white-space: nowrap; /* Keeps TallyRead on one line */
+    padding: 0.65rem 1rem;
   }
 
   .site-icon {
-    width: 28px;
-    height: 28px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .brand-name {
+    font-size: 1.7rem;
+  }
+
+  .brand-sub {
+    display: none;
   }
 
   .right {
-    display: flex;
-    gap: 8px; /* Tight gap between the link and button */
+    gap: 0.5rem;
   }
 
-  /* Adjust the visible link */
-  .right a {
-    margin-right: 0; /* Remove that big desktop margin */
-    font-size: 0.8rem;
-    padding: 8px 10px;
-  }
-
-  /* Adjust the logout button */
-  button {
-    font-size: 0.8rem;
-    padding: 8px 10px;
-  }
-}
-
-/* For extremely narrow screens (e.g., 320px) */
-@media (max-width: 350px) {
-  h2 {
-    font-size: 1.3rem; /* Even smaller to ensure it fits */
-  }
-  
-  .nav-bar {
-    padding: 10px 8px;
+  .nav-link,
+  .logout-btn {
+    padding: 0.48rem 0.78rem;
+    font-size: 0.78rem;
   }
 }
