@@ -1,13 +1,31 @@
-@if(isLoggedIn){
-<div class="nav-bar">
-  <div class="left">
-    <img class="site-icon" src="assets/book-stack.png"/>
-    <h2>TallyRead</h2>
-  </div> 
-  <div class="right">
-    <a routerLink="/myList" routerLinkActive="hide">My List</a>
-    <a routerLink="/home" routerLinkActive="hide">Home</a>
-    <button (click)="logOut()">Log out</button>
-  </div>
-</div>
+@if (isLoggedIn) {
+  <header class="nav-shell">
+    <nav class="nav-bar" aria-label="Main navigation">
+      <a class="left" routerLink="/home">
+        <img class="site-icon" src="assets/book-stack.png" alt="TallyRead logo" />
+        <div class="brand-meta">
+          <span class="brand-name">TallyRead</span>
+          <span class="brand-sub">Reading Journal</span>
+        </div>
+      </a>
+
+      <div class="right">
+        <a class="nav-link" routerLink="/myList" routerLinkActive="hide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span>My List</span>
+        </a>
+        <a class="nav-link" routerLink="/home" routerLinkActive="hide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span>Discover</span>
+        </a>
+        <button type="button" class="logout-btn" (click)="logOut()">Log out</button>
+      </div>
+    </nav>
+  </header>
 }

@@ -9,9 +9,13 @@ export class book{
     publishedDate:string="";
     pageRead:number=0;
     state:string="";
+    createdAt?:string;
+    updatedAt?:string;
 }
 
 export class updateRequest{
     pageRead:number=0;
     state:string="";
+    createdAt?:string;
+    updatedAt?:string;
 }
